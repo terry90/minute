@@ -10,9 +10,10 @@ on:
         description: macOS image for the iPhone simulator
         type: choice
         options:
+          - macos-26-intel
           - macos-15
           - macos-26
-        default: macos-15
+        default: macos-26-intel
 
 permissions:
   contents: read
@@ -37,7 +38,7 @@ jobs:
       - run: npm run e2e
 
   iphone:
-    runs-on: ${{ inputs.macos == 'macos-26' && 'macos-26' || 'macos-15' }}
+    runs-on: ${{ inputs.macos || 'macos-26-intel' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -62,7 +63,7 @@ jobs:
             sed -n '1p')
           test -n "$id"
           xcodebuild "${project[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$id" \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" -parallel-testing-enabled NO test
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=NO test
           app="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Minute.app"
           cmp dist/index.html "$app/index.html"
           test -f "$app/PrivacyInfo.xcprivacy"
