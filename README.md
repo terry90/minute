@@ -1,54 +1,85 @@
 # Minute
 
-Suivi du temps par client sur iPhone. Les activités, les clients et les rapports restent sur l’appareil. Aucun compte, serveur ou abonnement n’est nécessaire.
+Minute tracks time by client on iPhone. Start a timer, log past work, or split a phone call out of an existing session. At the end of the month, review each client’s time and share a PDF from the phone.
 
-## Prise en main
+The app works offline without an account or a server. The interface and client reports are in French. Use English for code, comments, test names, and documentation. Keep user-facing strings in French, including their expected values in tests.
 
-1. **Ajouter un client**. Un nom suffit. Pour un forfait, indiquez sa durée. Les options permettent de régler le mois de départ, le seuil d’alerte et le report du solde positif. Pour recharger un crédit prépayé, augmentez le crédit total de la durée achetée.
-2. **Démarrer le chrono**. Avec un seul client actif, le chrono démarre directement. « Pause » suspend le travail. « Terminer » enregistre la durée. L’objet peut être saisi maintenant ou retrouvé dans « Journal » puis « À compléter ».
-3. **Saisie manuelle**. Sélectionnez une date et une durée pour une activité passée. Touchez une ligne du journal pour la modifier ou la supprimer. La date de départ détermine le mois du relevé, même si une activité passe minuit.
-4. **Appel**. Avant de joindre un organisme, choisissez « Chronométrer un appel » et le client concerné. Le temps passé à attendre est inclus. Revenez dans Minute pour terminer le chrono.
-5. **Rapports**. Choisissez le mois et le client. Vérifiez les activités terminées, complétez les objets manquants et choisissez le détail par activité ou par jour. Relisez le PDF avant d’ouvrir la feuille de partage de l’iPhone. Le nom affiché est modifiable. Minute ne calcule aucun montant.
+## Run locally
 
-Le journal conserve la durée réelle à la seconde. Les soldes utilisent le temps réel, y compris le chrono en cours. Les alertes apparaissent dans l’app. Si vous choisissez un arrondi dans la fiche d’un client, il s’applique à chaque activité du rapport avant le regroupement. La signature et les options de chaque client s’appliquent aux relevés générés après une modification, y compris pour les mois passés. Conservez les PDF déjà transmis.
-
-## Appels et interruptions
-
-Minute laisse Téléphone comme composeur. L’app ne reçoit pas les numéros, ne lit pas les contacts ou le journal des appels et n’enregistre aucun son. Pendant son exécution, elle peut observer les connexions et les fins d’appel signalées par iOS. Un appel décroché peut alors suspendre le travail en cours. Le chrono reprend à la fin de l’appel. « Personnel » écarte l’appel et maintient la déduction. Choisir un client crée une activité distincte. Un appel en attente de décision est exclu des rapports.
-
-- Si l’iPhone suspend Minute, un appel peut passer inaperçu. Une durée incertaine doit être confirmée. Pour réattribuer au travail le temps écoulé après une fin d’appel non détectée, cochez l’option correspondante uniquement si vous avez repris ce travail.
-- Avec les activités en direct autorisées, utilisez « Pause » puis « Reprendre » sur l’écran verrouillé pour isoler une interruption. L’iPhone peut demander de vous identifier. Dans l’app, choisissez « Appel » puis « Interrompre pour un appel » pour obtenir la même attribution.
-- Si l’appel est passé inaperçu, utilisez « Déduire un appel du chrono » ou ouvrez le travail terminé dans le journal puis « Déduire un appel ». Si aucun chrono ne tournait, utilisez « Ajouter un appel passé ».
-- Les appels simultanés sont traités comme une seule interruption. Le temps d’un appel déjà chronométré à la main ne fait pas l’objet d’une seconde saisie automatique.
-
-## Données
-
-Le fichier de données est enregistré localement avec la protection des fichiers iOS et des écritures atomiques. Le chrono repose sur des horodatages. Il ne dépend pas de l’exécution continue de l’interface. Les actions de l’écran verrouillé et les appels observés sont mémorisés avant leur traitement par l’interface.
-
-Exportez régulièrement une sauvegarde dans **Réglages** et avant une réinstallation. Ce fichier JSON est en clair. Il contient tous les clients, les objets, les durées, les appels en attente et les réglages. Gardez-le dans un espace privé. La restauration remplace les données après confirmation. Terminez tout chrono en cours avant une sauvegarde ou une restauration.
-
-## Installation sur iPhone
-
-Depuis les sources, exécutez d’abord les deux commandes de compilation ci-dessous. Le fichier autonome `dist/index.html` doit être présent avant de lancer Xcode.
-
-Pour personnaliser le message d’accueil et la signature initiale, créez un fichier local `.env.local` contenant par exemple `VITE_DISPLAY_NAME=Camille` avant la compilation. Cette valeur est intégrée à l’application compilée. La signature reste modifiable dans les réglages.
-
-Sur un Mac avec Xcode 16 ou plus récent et le SDK de l’iPhone utilisé, ouvrez `ios/Minute.xcodeproj`. Dans **Signing & Capabilities**, sélectionnez la même équipe pour les cibles **Minute** et **MinuteWidget**. Si les identifiants sont déjà pris, remplacez `fr.minute.suivi` par un identifiant unique et conservez le suffixe `.widget` pour l’extension. Choisissez le schéma **Minute**, un iPhone sous iOS 17 ou version ultérieure, puis **Run**. Aucun certificat ni compte de signature n’est fourni dans ce projet.
-
-## Développement
-
-L’interface React et TypeScript est embarquée dans une WKWebView locale. Le conteneur Swift gère CallKit, les activités en direct, le stockage et le partage. Les polices et bibliothèques sont incluses. Les mentions de licence sont intégrées au document compilé.
-
-Avec Node 22.12 ou plus récent, exécutez les commandes suivantes à la racine du projet. Relancez la seconde après chaque modification de l’interface.
+Use Node.js 22.12 or later. From the repository root, install the dependencies and build the offline interface.
 
 ```sh
 npm ci
 npm run build
 ```
 
-Ouvrez `dist/index.html` dans un navigateur moderne pour essayer le suivi hors ligne ou lancez `npm run dev` pour le développement. Le navigateur utilise son propre stockage local. Les appels automatiques et l’écran verrouillé requièrent l’application iOS. Pour transférer des données entre les versions, utilisez une sauvegarde et vérifiez la destination avant de remplacer quoi que ce soit.
+Open `dist/index.html` in a browser to try the app offline, or run `npm run dev` for live development. The browser keeps its own data in local storage. Call detection and Lock Screen controls require the iPhone app.
 
-### Vérifications
+To personalize the greeting and initial report signature, set `VITE_DISPLAY_NAME=Camille` in a local `.env.local` file before building. Git ignores the file, but the compiled app includes the value. Leave it unset for public builds. You can change the report signature in the app at any time.
+
+## Run on iPhone
+
+Minute targets iOS 17 and later. Use a Mac with Xcode 16 or later and an SDK compatible with your device.
+
+1. Run `npm run build` before opening Xcode and after each change to the web interface. Xcode bundles the generated `dist/index.html`.
+2. Open [ios/Minute.xcodeproj](ios/Minute.xcodeproj) and select the **Minute** scheme.
+3. For a physical device, choose the same development team under **Signing & Capabilities** for both **Minute** and **MinuteWidget**. If the bundle identifiers are unavailable, replace `fr.minute.suivi` with a unique identifier and keep the `.widget` suffix on the extension.
+4. Choose an iPhone or iPhone simulator as the destination and select **Run**.
+
+### Try a simulator build from GitHub Actions
+
+Open a successful [Minute run](https://github.com/terry90/minute/actions/workflows/ios.yml) and download the **Minute-simulator** artifact. Extract the download, then unzip `Minute.app.zip` and drag `Minute.app` onto a running iPhone simulator on your Mac. GitHub retains the artifact for seven days. A physical iPhone requires a signed build from Xcode.
+
+## Track work
+
+A client name is enough to get started. With one active client, the timer starts immediately. At the end of a session, enter a subject or leave it for later. The journal lets you filter unfinished entries, edit durations, and add past work by date.
+
+For an outgoing call to a third party, choose the client and start the call timer before dialing. Stop it when you finish. This includes time spent on hold.
+
+### Handle interruptions
+
+Minute keeps Apple’s Phone app as the default dialer. It has no access to caller numbers, contacts, or call history, and it records no audio.
+
+When iOS delivers both call events, Minute pauses the active work timer on connection and resumes it at hang-up. You decide how to account for the interruption.
+
+- **Personal calls.** The interrupted client’s time stays reduced. Minute discards the call entry.
+- **Work calls.** Select a client to save a separate activity. Overlapping calls count as one interruption. A call timed manually does not generate a duplicate.
+- **Deferred decisions.** The interruption stays pending and is excluded from reports until assigned.
+
+If iOS suspends the app, Minute can miss a call or its end. With Live Activities enabled, use the Lock Screen pause and resume controls to mark an interruption manually. The phone may require authentication.
+
+If you miss an interruption, deduct its duration from the running timer or a completed journal entry, then assign it once. If no timer was running, add the call as a past activity. When the end time is uncertain, verify the duration before assigning it. Return any remaining time to the interrupted client only if you resumed their work.
+
+## Manage hours and reports
+
+Choose hourly tracking, a monthly allowance, or a prepaid balance for each client. Set the starting month and the low-balance warning threshold. Monthly plans can carry forward unused hours. To top up prepaid hours, increase the total credit by the amount purchased.
+
+Balances use actual time, including the running timer. Reports include completed entries only. The session start date determines the reporting month, even if work continues past midnight.
+
+Select a client and month, complete any missing subjects, and choose individual entries or daily groups. Optional rounding applies to each entry before grouping. For example, with 15-minute rounding, a 31-minute session appears as 45 minutes on the report and consumes 31 minutes of the allowance.
+
+Review the PDF before sharing it. Regenerating a past report uses the current signature and rounding settings, so keep copies of PDFs already sent. Invoicing stays separate.
+
+## Storage and backups
+
+The Swift host stores data locally using iOS file protection and atomic writes. Timers use timestamps and can survive a reload. The host saves call events and Lock Screen actions until the interface acknowledges them.
+
+Export a backup from Settings before reinstalling the app or transferring data. The **unencrypted JSON file** contains client names, activities, subjects, pending calls, and settings. Store it privately. Finish any active timer or call first. Restoring a backup replaces the destination’s data after confirmation.
+
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| [src/](src/) | React and TypeScript interface, time accounting, balances, backups, and PDF generation |
+| [ios/App/](ios/App/) | Local WKWebView, CallKit observation, persistence, and native sharing |
+| [ios/Shared/](ios/Shared/) and [ios/Widget/](ios/Widget/) | Live Activity state and Lock Screen controls |
+| [tests/](tests/), [ios/Tests/](ios/Tests/), and [ios/UITests/](ios/UITests/) | Unit, browser, native bridge, Swift, and simulator tests |
+
+The offline HTML file includes the fonts, libraries, and dependency license notices.
+
+## Verification
+
+Build the interface first. The browser tests exercise the compiled file. The WebKit test simulates native messages.
 
 ```sh
 npm test
@@ -57,23 +88,18 @@ npm run e2e
 node --test ios/Tests/Bridge.mjs
 ```
 
-Les scénarios navigateur utilisent le fichier compilé. Pour utiliser un Chrome déjà installé, définissez la variable `CHROME_BIN` avec le chemin de son exécutable. Le test WebKit simule les événements du conteneur natif. Le test Swift indépendant vérifie les écritures, l’ordre des événements et la reprise après interruption.
+To use an existing Chrome installation, set `CHROME_BIN` to its executable path. To check native persistence, event ordering, and recovery with a Swift toolchain, run the standalone ledger tests.
 
 ```sh
 swiftc -swift-version 5 ios/App/TimeLedger.swift ios/Tests/TimeLedgerTests.swift -o dist/TimeLedgerTests
 dist/TimeLedgerTests
 ```
 
-Le schéma Xcode inclut un test de démarrage sur simulateur. La configuration de CI est dans `.github/workflows/ios.yml`. Sur un iPhone réel, vérifier les points suivants avant d’utiliser des données clients.
+The [CI workflow](.github/workflows/ios.yml) runs browser checks on Linux and Swift and Xcode tests on macOS. The simulator test launches the app and checks that the French interface loads. The workflow also verifies the embedded HTML, widget, and privacy manifests.
 
-- Ouvrir le chrono, répondre à un appel, raccrocher et vérifier le temps déduit. Comparer un appel personnel et un appel attribué au second client.
-- Verrouiller le téléphone, tester pause et reprise, revenir dans l’app et vérifier qu’une seule interruption apparaît. Tester aussi les activités en direct désactivées et une fermeture forcée de l’app.
-- Vérifier que les activités sans objet peuvent être complétées, que les appels en attente sont signalés et que le PDF partagé depuis Fichiers correspond à l’aperçu.
-- Avec des données fictives, exporter puis restaurer une sauvegarde. Relancer l’app et vérifier les soldes.
+Before relying on a physical iPhone for client work, test with fictional data.
 
-
-### GitHub Actions
-
-Chaque envoi sur `main` lance les tests de l’interface sous Linux et les tests Swift et Xcode sous macOS. Le contrôle iPhone lance l’app dans le simulateur et vérifie que l’interface en français et les ressources attendues y figurent.
-
-Après réussite, le job macOS conserve pendant sept jours l’archive `Minute-simulator`. Décompressez l’archive téléchargée, puis le fichier `Minute.app.zip` qu’elle contient. Déposez `Minute.app` dans le simulateur iOS ouvert sur le Mac. Pour un iPhone physique, utilisez les instructions de signature ci-dessus.
+- Answer a call during a timed session. Check the deduction for both a personal call and a call assigned to another client.
+- Pause and resume from the Lock Screen. Check that the interruption appears once. Repeat with Live Activities disabled and after a forced quit to check manual recovery.
+- Complete a missing subject, review pending calls, and compare the shared PDF with its preview.
+- Export and restore a backup, relaunch the app, and verify the client balances.

@@ -19,7 +19,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard message.frameInfo.isMainFrame,
               message.webView?.url?.standardizedFileURL == document.standardizedFileURL,
               let body = message.body as? [String: Any], let operation = body["op"] as? String else {
-            replyHandler(nil, "Requête non autorisée.")
+            replyHandler(nil, "Unauthorized bridge request.")
             return
         }
 
@@ -44,13 +44,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             case "share":
                 try share(body, reply: replyHandler)
             default:
-                replyHandler(nil, "Action inconnue.")
+                replyHandler(nil, "Unknown bridge operation.")
             }
         } catch {
             if operation == "share" {
-                replyHandler(nil, "Impossible de préparer le fichier.")
+                replyHandler(nil, "Could not prepare the file for sharing.")
             } else {
-                replyHandler(nil, "Impossible d’accéder aux données de Minute.")
+                replyHandler(nil, "Could not access Minute data.")
             }
         }
     }
@@ -85,7 +85,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 if error == nil {
                     reply(completed, nil)
                 } else {
-                    reply(nil, "Le partage a échoué.")
+                    reply(nil, "File sharing failed.")
                 }
             }
         }
