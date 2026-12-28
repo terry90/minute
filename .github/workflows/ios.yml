@@ -5,6 +5,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: macOS image for the iPhone simulator
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
 
 permissions:
   contents: read
@@ -29,7 +37,7 @@ jobs:
       - run: npm run e2e
 
   iphone:
-    runs-on: macos-26
+    runs-on: ${{ inputs.macos == 'macos-26' && 'macos-26' || 'macos-15' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
