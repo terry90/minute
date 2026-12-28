@@ -1,0 +1,118 @@
+.rpt h2 {
+  text-align: center;
+}
+.rpt section h2 {
+  text-align: left;
+}
+.rpt strong,
+.rpt button span {
+  overflow-wrap: anywhere;
+}
+.rpt button svg,
+.rpt-client > svg {
+  flex-shrink: 0;
+}
+.rpt-client {
+  position: relative;
+  min-height: 44px;
+}
+.rpt-client select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.rpt-client:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.rpt-total {
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.rpt-total strong {
+  font-size: 1.65rem;
+  color: var(--green);
+  letter-spacing: -0.035em;
+}
+.rpt-empty {
+  align-items: center;
+  text-align: center;
+  padding-block: 24px;
+}
+.rpt-divider {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.rpt-options {
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 16px;
+  padding: 4px;
+  gap: 4px;
+}
+.rpt-options button {
+  text-align: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  border-radius: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.rpt-options button[aria-pressed='true'] {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 5px #00352b1c;
+}
+.rpt .rpt-subject,
+.rpt .rpt-issuer {
+  text-align: left;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.rpt .rpt-issuer {
+  color: var(--muted);
+  margin-block: -8px;
+}
+.rpt-subject strong {
+  color: var(--green);
+}
+.rpt-item {
+  padding: 16px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.rpt-item .small:first-letter {
+  text-transform: uppercase;
+}
+.rpt-item svg {
+  color: var(--muted);
+}
+.rpt-paper {
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #00352b0c;
+  max-height: 52dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+  background: white;
+}
+.rpt-paper[data-zoom='false'] {
+  align-self: center;
+  width: min(100%, 36.75dvh);
+}
+.rpt-paper svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.rpt-paper[data-zoom='true'] svg {
+  width: max(175%, 700px);
+}

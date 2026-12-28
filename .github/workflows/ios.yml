@@ -1,0 +1,69 @@
+name: Minute
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test ios/Tests/Bridge.mjs
+      - run: npm run e2e
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Test native time accounting
+        run: |
+          swiftc -swift-version 5 ios/App/TimeLedger.swift ios/Tests/TimeLedgerTests.swift -o "$RUNNER_TEMP/TimeLedgerTests"
+          "$RUNNER_TEMP/TimeLedgerTests"
+      - name: Build and launch on an available iPhone
+        shell: bash
+        run: |
+          project=(-project ios/Minute.xcodeproj -scheme Minute)
+          id=$(xcodebuild "${project[@]}" -showdestinations |
+            sed -nE '/platform:iOS Simulator.*name:iPhone /s/.*id:([[:xdigit:]-]+),.*/\1/p' |
+            sed -n '1p')
+          test -n "$id"
+          xcodebuild "${project[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$id" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" -parallel-testing-enabled NO test
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Minute.app"
+          cmp dist/index.html "$app/index.html"
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test -f "$app/PlugIns/MinuteWidget.appex/PrivacyInfo.xcprivacy"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/Minute.app.zip"
+      - name: Save the tested simulator app
+        uses: actions/upload-artifact@v7
+        with:
+          name: Minute-simulator
+          path: ${{ runner.temp }}/Minute.app.zip
+          retention-days: 7
+          if-no-files-found: error
